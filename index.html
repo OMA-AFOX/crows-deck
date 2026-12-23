@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Crow’s Deck</title>
+    <meta name="description" content="A memory game against a crow who cheats at cards." />
+    <meta name="theme-color" content="#1a0f1e" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="stage" tabindex="0" aria-label="A card table. Use the arrow keys to move between cards and Enter to turn one over."></canvas>
+    <a class="home" href="../">← Experiments</a>
+    <button class="sound" id="sound" type="button">Sound on</button>
+    <div class="hud" id="hud"><span>Hand <b id="hand">1</b></span><span><b id="score">0</b> points</span></div>
+    <p class="bubble" id="bubble" aria-live="polite"></p>
+    <div class="foot" id="foot"><p id="hint" aria-live="polite"></p><button id="ready" type="button" hidden><i id="bar"></i><span>I’ve got it</span></button></div>
+    <p class="sr" id="read" aria-live="assertive"></p>
+    <section class="panel" id="panel">
+      <h1 id="title">The Crow’s Deck</h1>
+      <p id="text">Remember the cards, then find the pairs. Every mistake costs you a candle. The Crow King deals, and he cheats, so keep an eye on his wings.</p>
+      <button id="go" type="button">Sit down</button>
+      <small id="best"></small>
+    </section>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
