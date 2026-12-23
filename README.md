@@ -20,6 +20,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `scene.js`: the 3D table and everything that moves on it.
 - `cards.js`: the card faces and backs, painted in code.
 - `models.js` and `kit.js`: the fox, the crow and the room, built in code.
+- `scores.js`: the Scores button. It's kept in the site's repo, which also checks each run with a copy of `rules.js`, so change both together.
 - `sound.js`: the effects, made on the spot. `table.mp3` is the background tune, made with the program behind [Tailwind](https://github.com/OMA-AFOX/tailwind)'s soundtrack.
 - `vendor/three.js`: a cut-down build of [three.js](https://threejs.org) (MIT licence).
 

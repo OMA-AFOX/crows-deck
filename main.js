@@ -2,9 +2,11 @@
 import { NAMES } from './cards.js';
 import { makeGame } from './rules.js';
 import { makeScene } from './scene.js';
+import { arcade } from './scores.js';
 import { fx, hush, mute, wake } from './sound.js';
 const $ = (id) => document.getElementById(id), store = { get(k) { try { return Number(localStorage.getItem(`crows-deck-${k}`)) || 0; } catch { return 0; } }, set(k, v) { try { localStorage.setItem(`crows-deck-${k}`, v); } catch { /* private mode */ } } };
-const HANDS = ['Six cards, three pairs. Look hard.', 'Eight now. Keeping up, fox?', 'Eight again. But this time, watch my wings.', 'There are two gifts in this one. I’m feeling generous.', 'Now let’s see it from my side of the table.', 'I’ve slipped in a card of my own. Do leave it alone.', 'Nine pairs. I may get restless.', 'Round we go again.', 'Ten pairs, and one of me.', 'Twenty-four. That’s nearly the whole deck.'], LATE = ['Still here? Fine.', 'Nobody gets this far.', 'My wings are tired. Not that tired.', 'You’re starting to worry me.'];
+// A run is its starting number and the cards picked, so the scoreboard can play it again to check it
+const board = arcade('crows-deck'), HANDS = ['Six cards, three pairs. Look hard.', 'Eight now. Keeping up, fox?', 'Eight again. But this time, watch my wings.', 'There are two gifts in this one. I’m feeling generous.', 'Now let’s see it from my side of the table.', 'I’ve slipped in a card of my own. Do leave it alone.', 'Nine pairs. I may get restless.', 'Round we go again.', 'Ten pairs, and one of me.', 'Twenty-four. That’s nearly the whole deck.'], LATE = ['Still here? Fine.', 'Nobody gets this far.', 'My wings are tired. Not that tired.', 'You’re starting to worry me.'];
 const HINTS = { 4: 'Candle pair: a candle back. Eye pair: one more look.', 6: 'Find the pairs, but leave the crow alone' };
 const SAY = { swap: 'These two swap.', cycle: 'Round and round, all three.', turn: 'And we turn the table.' }, MISS = ['Wrong! I’ll have a candle for that.', 'Oh, so close. Not really.', 'I do love this game.', 'It’s getting dark, isn’t it?'], STREAK = ['Hmph.', 'Lucky.', 'You’re counting cards!', 'Stop that.'];
 let g = null, playing = false, turnOpen = false, run = 0, seed = 0, picks = [], ready = null, timer = 0, key = 0, world, quietAt = 0; const pickOf = (list, n) => list[n % list.length];
@@ -16,7 +18,7 @@ function pop(text, slot) { const p = document.createElement('div'), [x, y] = wor
 const hud = () => { $('hand').textContent = Math.max(1, g.hand); $('score').textContent = g.score; };
 
 async function start() {
-  const me = ++run; wake(); seed = crypto.getRandomValues(new Uint32Array(1))[0]; if (window.__seed) seed = window.__seed; g = makeGame(seed); picks = []; playing = true; $('panel').hidden = true; document.body.classList.add('playing'); world.title(false); world.candles(g.candles); world.feel('fox', 'calm'); world.feel('crow', 'calm'); $('stage').focus({ preventScroll: true }); if (world.cards().some((c) => !c.gone)) await world.sweep(); else await world.pause(0.7); if (me === run) hand(me);
+  const me = ++run; wake(); board.hide(); seed = board.begin(); g = makeGame(seed); picks = []; playing = true; $('panel').hidden = true; document.body.classList.add('playing'); world.title(false); world.candles(g.candles); world.feel('fox', 'calm'); world.feel('crow', 'calm'); $('stage').focus({ preventScroll: true }); if (world.cards().some((c) => !c.gone)) await world.sweep(); else await world.pause(0.7); if (me === run) hand(me);
 }
 
 async function hand(me) {
@@ -47,7 +49,7 @@ async function choose(slot) {
 
 async function end(me) {
   playing = false; fx.lost(); world.feel('fox', 'lost'); world.feel('crow', 'gloat'); await world.pause(0.5); await world.turnAll(true, fx.turn); await world.pause(1.5); if (me !== run) return; const hands = g.hand - 1, best = store.get('best'), record = g.score > best; if (record) store.set('best', g.score); if (hands > store.get('hands')) store.set('hands', hands);
-  $('title').textContent = record && best ? 'Your best yet' : 'Lights out'; $('text').textContent = `You won ${hands === 1 ? '1 hand' : `${hands} hands`} and scored ${g.score}.${g.best > 2 ? ` Your longest run was ${g.best} pairs without a mistake.` : ''} The crow is already shuffling.`; $('go').textContent = 'Deal me in again'; top(); $('panel').hidden = false; document.body.classList.remove('playing'); world.title(true); say(''); $('go').focus({ preventScroll: true });
+  $('title').textContent = record && best ? 'Your best yet' : 'Lights out'; $('text').textContent = `You won ${hands === 1 ? '1 hand' : `${hands} hands`} and scored ${g.score}.${g.best > 2 ? ` Your longest run was ${g.best} pairs without a mistake.` : ''} The crow is already shuffling.`; $('go').textContent = 'Deal me in again'; top(); $('panel').hidden = false; document.body.classList.remove('playing'); world.title(true); say(''); board.end(g.score, picks); $('go').focus({ preventScroll: true });
 }
 const top = () => { $('best').textContent = store.get('best') ? `Best score ${store.get('best')}` : ''; };
 
