@@ -2,8 +2,8 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1a0f1e; }
 body { color: #fff3dc; font: 400 17px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
-.home, .sound { position: fixed; top: calc(12px + env(safe-area-inset-top)); z-index: 3; font: inherit; font-size: 16px; color: #f3dfb4; background: #1a0f1ecc; border: 0; border-radius: 8px; padding: 7px 13px; text-decoration: none; cursor: pointer; }
-.home { left: 14px; } .sound { right: 14px; } .home:hover, .sound:hover { color: #fff; background: #3b2440; }
+.home, .sound, #pause { position: fixed; top: calc(12px + env(safe-area-inset-top)); z-index: 3; font: inherit; font-size: 16px; color: #f3dfb4; background: #1a0f1ecc; border: 0; border-radius: 8px; padding: 7px 13px; text-decoration: none; cursor: pointer; }
+.home { left: 14px; } .sound { right: 14px; } #pause { right: 122px; } .home:hover, .sound:hover, #pause:hover { color: #fff; background: #3b2440; }
 .hud { position: fixed; z-index: 2; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 22px; font-size: 19px; line-height: 37px; white-space: nowrap; opacity: 0; transition: opacity .4s; text-shadow: 0 1px 6px #000; font-variant-numeric: tabular-nums; }
 .hud b { font-size: 24px; color: #ffd27a; } .playing .hud { opacity: 1; }
 .bubble { position: fixed; z-index: 2; margin: 0; max-width: min(290px, 60vw); padding: 10px 16px 11px; background: #fbf1da; color: #2a1a2e; border-radius: 14px; font-size: 18px; line-height: 1.35; opacity: 0; transform: translateY(6px); transition: opacity .22s, transform .22s; pointer-events: none; box-shadow: 0 6px 20px #0007; }

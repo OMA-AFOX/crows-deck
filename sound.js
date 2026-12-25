@@ -10,7 +10,9 @@ export function wake() {
 export function mute(on) { muted = on; if (out) out.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.03); }
 /** The tune drops away while you're trying to remember */
 export const hush = (on) => tune?.gain.setTargetAtTime(on ? 0.12 : 0.26, ctx.currentTime, 0.4);
-document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+let resting = false; /** Stops and starts every sound, for the pause button */
+export const rest = (on) => { resting = on; if (ctx) on ? ctx.suspend() : ctx.resume(); };
+document.addEventListener('visibilitychange', () => { if (ctx) document.hidden || resting ? ctx.suspend() : ctx.resume(); });
 function tone(from, to, length, volume, type = 'sine', wait = 0) { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + wait; o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + length); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(volume, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + length); o.connect(g).connect(out); o.start(t); o.stop(t + length + 0.03); }
 function hiss(length, volume, from, to = from, wait = 0) { if (!ctx) return; const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + wait; n.buffer = noise; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(volume, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + length); n.connect(f).connect(g).connect(out); n.start(t, Math.random() * 0.5, length + 0.05); }
 const C = (n) => 523.25 * 2 ** (n / 12);

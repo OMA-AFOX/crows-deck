@@ -2,6 +2,7 @@
 import { NAMES } from './cards.js';
 import { makeGame } from './rules.js';
 import { makeScene } from './scene.js';
+import { pausing } from './pause.js';
 import { arcade } from './scores.js';
 import { fx, hush, mute, wake } from './sound.js';
 const $ = (id) => document.getElementById(id), store = { get(k) { try { return Number(localStorage.getItem(`crows-deck-${k}`)) || 0; } catch { return 0; } }, set(k, v) { try { localStorage.setItem(`crows-deck-${k}`, v); } catch { /* private mode */ } } };
@@ -62,8 +63,9 @@ addEventListener('keydown', (e) => {
 });
 $('ready').addEventListener('click', () => ready?.end()); $('go').addEventListener('click', start); let muted = store.get('muted') === 1; const label = () => { mute(muted); $('sound').textContent = muted ? 'Sound off' : 'Sound on'; }; $('sound').addEventListener('click', () => { muted = !muted; store.set('muted', muted ? 1 : 0); label(); }); label(); top();
 
-function bubble() { const b = $('bubble'); if (!b.classList.contains('on')) return; if (performance.now() > quietAt) { say(''); return; } const [x, y] = world.screen('crow'), w = b.offsetWidth, roomy = x + 90 + w < innerWidth - 10; b.classList.toggle('under', !roomy); b.style.left = `${roomy ? x + Math.min(120, innerWidth * 0.075) : Math.max(10, Math.min(innerWidth - w - 10, x - w * 0.78))}px`; b.style.top = `${roomy ? y - 40 : Math.max(98, 164 - b.offsetHeight + Math.max(0, y - 230))}px`; }
+function bubble() { const b = $('bubble'); if (!b.classList.contains('on')) return; if (performance.now() > quietAt ) { say(''); return; } const [x, y] = world.screen('crow'), w = b.offsetWidth, roomy = x + 90 + w < innerWidth - 10; b.classList.toggle('under', !roomy); b.style.left = `${roomy ? x + Math.min(120, innerWidth * 0.075) : Math.max(10, Math.min(innerWidth - w - 10, x - w * 0.78))}px`; b.style.top = `${roomy ? y - 40 : Math.max(98, 164 - b.offsetHeight + Math.max(0, y - 230))}px`; }
 if (world) {
-  const resize = () => world.resize(innerWidth, innerHeight); addEventListener('resize', resize); resize(); let last = 0; const tick = (dt, show) => { ready?.step(dt); world.draw(dt, show); bubble(); };
-  const frame = (now) => { if (!window.__still) requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; tick(dt); }; requestAnimationFrame(frame); Object.assign(window, { __deck: { world, tick, choose, get g() { return g; }, get open() { return turnOpen; }, get ready() { return ready; }, start } });
+  let stopped = 0; const pause = pausing({ can: () => playing, change: (on) => { if (on) stopped = performance.now(); else quietAt += performance.now() - stopped; }, cover: true });
+  const resize = () => world.resize(innerWidth, innerHeight); addEventListener('resize', resize); resize(); let last = 0; const tick = (dt, show) => { ready?.step(dt); world.draw(dt, show); if (!pause.on) bubble(); };
+  const frame = (now) => { if (!window.__still) requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; tick(pause.on ? 0 : dt); }; requestAnimationFrame(frame); Object.assign(window, { __deck: { world, tick, choose, get g() { return g; }, get open() { return turnOpen; }, get ready() { return ready; }, start } });
 }
